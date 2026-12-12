@@ -454,3 +454,112 @@ class MainActivity : AppCompatActivity() {
         }
 
         processingOverlay.visibility = View.VISIBLE
+        tvStatusOverlay.text = if (useManualPlan) {
+            "Rendering Your Touch Edits..."
+        } else {
+            "AI Syncing Phonk Beats, FX & SFX...\nYou will get a notification when ready!"
+        }
+
+        val serviceIntent = Intent(this, AutoEditService::class.java).apply {
+            putExtra("VIDEO_URI", uri.toString())
+            putExtra("MUSIC_URI", selectedMusicUri?.toString())
+            putExtra("SFX_URI", selectedSfxUri?.toString())
+            putStringArrayListExtra("REF_URIS", referenceVideoUris)
+            putExtra("PROMPT", prompt)
+            putExtra("API_KEY", apiKey)
+            if (useManualPlan) {
+                putExtra("MANUAL_PLAN_JSON", serializeCurrentClips())
+            }
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+    }
+
+    private fun serializeCurrentClips(): String {
+        val arr = JSONArray()
+        for (c in interactiveClips) {
+            arr.put(JSONObject().apply {
+                put("start", c.startSec)
+                put("end", c.endSec)
+                put("effect", c.effect)
+                put("sfx", c.triggerSfx)
+                put("reason", c.reason)
+            })
+        }
+        return arr.toString()
+    }
+
+    private fun showApiKeyDialog() {
+        val prefs = getSharedPreferences("m_editor_prefs", Context.MODE_PRIVATE)
+        val input = EditText(this).apply {
+            hint = "Paste Gemini API Key (AIza...)"
+            setText(prefs.getString("gemini_api_key", ""))
+            setPadding(40, 30, 40, 30)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Gemini API Key")
+            .setMessage("Paste your free Google AI Studio key.")
+            .setView(input)
+            .setPositiveButton("Save") { _, _ ->
+                prefs.edit().putString("gemini_api_key", input.text.toString().trim()).apply()
+                Toast.makeText(this, "API Key Saved", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun startTimeUpdater() {
+        timerHandler.removeCallbacksAndMessages(null)
+        timerHandler.post(object : Runnable {
+            override fun run() {
+                if (currentPreviewUri != null && videoView.isPlaying) {
+                    tvTimeDisplay.text = "${formatMs(videoView.currentPosition)} / ${formatMs(videoView.duration)}"
+                    timerHandler.postDelayed(this, 500)
+                }
+            }
+        })
+    }
+
+    private fun formatMs(ms: Int): String {
+        val totalSec = ms / 1000
+        val min = totalSec / 60
+        val sec = totalSec % 60
+        return String.format(Locale.US, "%02d:%02d", min, sec)
+    }
+
+    private fun requestAppPermissions() {
+        val perms = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.READ_MEDIA_VIDEO)
+            perms.add(Manifest.permission.READ_MEDIA_AUDIO)
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            perms.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        val missing = perms.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), 200)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val filter = IntentFilter().apply {
+            addAction("com.prince.mstudiopro.EDIT_COMPLETE")
+            addAction("com.prince.mstudiopro.EDIT_ERROR")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(editReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(editReceiver, filter)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        unregisterReceiver(editReceiver)
+        timerHandler.removeCallbacksAndMessages(null)
+    }
+}
