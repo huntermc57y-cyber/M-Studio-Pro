@@ -1,0 +1,488 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D0E12">
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="M • AI Studio Pro"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnApiKey"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#1E222B"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="API Key"
+            android:textAllCaps="false"
+            android:textColor="#B0B8C4"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnReRenderManual"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#263238"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="Render Edits"
+            android:textAllCaps="false"
+            android:textColor="#00E676"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnExport"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:backgroundTint="#00E5FF"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="Auto Edit"
+            android:textAllCaps="false"
+            android:textColor="#000000"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/previewContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="12dp"
+        android:background="#050608"
+        app:layout_constraintDimensionRatio="16:9"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <VideoView
+            android:id="@+id/videoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+        <LinearLayout
+            android:id="@+id/emptyProjectBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="#181B22"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="26dp"
+            android:paddingVertical="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+"
+                android:textColor="#00E5FF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Select Main Raw Video"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/processingOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#D90D0E12"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:indeterminateTint="#00E5FF" />
+
+            <TextView
+                android:id="@+id/tvStatusOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="Processing Video..."
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/playbackBar"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        app:layout_constraintTop_toBottomOf="@id/previewContainer">
+
+        <TextView
+            android:id="@+id/tvTimeDisplay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="00:00 / 00:00"
+            android:textColor="#8A93A2"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnPlayPause"
+            android:layout_width="70dp"
+            android:layout_height="28dp"
+            android:backgroundTint="#1E222B"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Play"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvChangeVideo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="Replace Clip"
+            android:textColor="#00E5FF"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Audio & Optional Reference Tracks Row -->
+    <HorizontalScrollView
+        android:id="@+id/mediaTracksRow"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:background="#151821"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/playbackBar">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <Button
+                android:id="@+id/btnAddMusic"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#232836"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="🎵 + Phonk/BGM"
+                android:textAllCaps="false"
+                android:textColor="#00E5FF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnAddSfx"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#232836"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="🔊 + SFX (Sharingan)"
+                android:textAllCaps="false"
+                android:textColor="#FFD54F"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnAddRefVideos"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#232836"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="🎬 + Ref (0/3 Optional)"
+                android:textAllCaps="false"
+                android:textColor="#B0B8C4"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvClearExtras"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="6dp"
+                android:text="Reset"
+                android:textColor="#FF5252"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Interactive Timeline Track Area -->
+    <LinearLayout
+        android:id="@+id/timelineSection"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:background="#12141A"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        app:layout_constraintTop_toBottomOf="@id/mediaTracksRow">
+
+        <TextView
+            android:id="@+id/tvTimelineInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TIMELINE • Tap any clip below to customize FX, SFX &amp; Timing"
+            android:textColor="#00E5FF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="4dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/timelineTrackContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="260dp"
+                    android:layout_height="48dp"
+                    android:background="#1E222B"
+                    android:gravity="center"
+                    android:text="Load video to start editing"
+                    android:textColor="#7A8291"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Interactive Touch Inspector (Appears when user taps any clip on timeline) -->
+    <HorizontalScrollView
+        android:id="@+id/clipInspectorBar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="#1B222D"
+        android:scrollbars="none"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/timelineSection">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <TextView
+                android:id="@+id/tvSelectedClipLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Clip #1:"
+                android:textColor="#00E5FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnChangeClipFx"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#2A3444"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="✨ FX: ZOOM_SHAKE"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnToggleClipSfx"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#2A3444"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="🔊 SFX: ON"
+                android:textAllCaps="false"
+                android:textColor="#FFD54F"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnTrimClipTime"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#2A3444"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="⏱️ Edit Time"
+                android:textAllCaps="false"
+                android:textColor="#B0B8C4"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnDeleteClip"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:backgroundTint="#3B1D22"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="🗑️ Delete"
+                android:textAllCaps="false"
+                android:textColor="#FF5252"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- AI Prompt Box -->
+    <LinearLayout
+        android:id="@+id/promptSection"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:padding="10dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomToolbar"
+        app:layout_constraintTop_toBottomOf="@id/clipInspectorBar">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AI Director Instruction (Prompt)"
+            android:textColor="#B0B8C4"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etPrompt"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:background="#181B22"
+            android:gravity="top|start"
+            android:hint="Describe your edit or tap a preset below..."
+            android:inputType="textMultiLine"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5A6270"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Bottom Presets Toolbar -->
+    <HorizontalScrollView
+        android:id="@+id/bottomToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:background="#14161D"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <Button
+                android:id="@+id/presetAddManualClip"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#1E222B"
+                android:text="➕ Add Cut Manually"
+                android:textAllCaps="false"
+                android:textColor="#00E676"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetPhonkBeat"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#1E222B"
+                android:text="⚡ Phonk Millisecond Cuts"
+                android:textAllCaps="false"
+                android:textColor="#00E5FF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetAnimeAmv"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#1E222B"
+                android:text="👁️ Anime Shake + SFX"
+                android:textAllCaps="false"
+                android:textColor="#FFD54F"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetStyleFusion"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#1E222B"
+                android:text="🧬 Fuse Ref Style"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetOpenSaved"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:backgroundTint="#1E222B"
+                android:text="📂 View Output"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
